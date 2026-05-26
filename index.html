@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Puzzle - Vehicles Quest</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #0f111a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: #1e2235;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #151824;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid #3f3f46;
+            border-radius: 6px;
+            background: #0f111a;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            margin: 5px;
+        }
+
+        .btn:hover { background: #4f46e5; }
+
+        .group-btn {
+            background: #1e2235;
+            color: #e2e8f0;
+            border: 2px solid #3f3f46;
+            padding: 15px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+        .group-btn:hover {
+            border-color: #6366f1;
+            background: #24293e;
+        }
+
+        .sub-menu {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 12px;
+            background: #0f111a;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #3f3f46;
+            border-top: none;
+            box-sizing: border-box;
+        }
+
+        .pic-preview-btn {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #3f3f46;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+        }
+        .pic-preview-btn:hover {
+            transform: scale(1.05);
+            border-color: #6366f1;
+        }
+
+        .lock-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 17, 26, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            border-radius: 4px;
+        }
+
+        .rules-list {
+            text-align: left;
+            line-height: 1.6;
+            background: #10121d;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #f59e0b;
+        }
+        .rules-list li { margin-bottom: 10px; }
+
+        .board-grid {
+            display: grid;
+            gap: 3px;
+            margin: 15px auto;
+            width: 320px;
+            height: 320px;
+            background: #1f2235;
+            border: 3px solid #3f3f46;
+        }
+
+        .pieces-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+            margin: 20px auto;
+            padding: 10px;
+            background: #0f111a;
+            border-radius: 8px;
+            min-height: 80px;
+            max-width: 400px;
+        }
+
+        .cell {
+            background-size: 320px 320px;
+            border: 1px dashed rgba(255,255,255,0.2);
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .pool-cell {
+            background-size: 320px 320px;
+            border: 2px solid #4b5563;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .pool-cell.selected {
+            outline: 3px solid #f59e0b;
+            transform: scale(1.05);
+        }
+
+        .hidden { display: none; }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            background: #27272a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .story-text {
+            text-align: left;
+            line-height: 1.6;
+            color: #d4d4d8;
+            background: #1e2235;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-top: 3px solid #22c55e;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: #10121d;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #27272a;
+        }
+
+        .leaderboard-table th {
+            background: #1e2235;
+            color: #6366f1;
+        }
+
+        .leaderboard-table tr:first-child td {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        .highlight { color: #f59e0b; }
+        .danger { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Master Puzzle Quest</h1>
+    </header>
+
+    <div id="screen-login" class="container">
+        <h2>Welcome to the Quest!</h2>
+        <p>Enter your name to start the game:</p>
+        <input type="text" id="player-name" placeholder="Your name..." autocomplete="off">
+        <br>
+        <button class="btn" onclick="startApp()">Next</button>
+    </div>
+
+    <div id="screen-rules" class="container hidden">
+        <h2>📜 Quest Rules & Conditions</h2>
+        <p>Please read carefully before starting:</p>
+        
+        <ul class="rules-list">
+            <li>🎭 <b>Attention is Key:</b> Before starting, you will see the original picture for <b>5 seconds</b>. Remember the positions of its details!</li>
+            <li>🧩 <b>How to Build:</b> Click on a shuffled piece at the bottom, then click on its correct place on the grid above.</li>
+            <li>🔒 <b>Accuracy:</b> A correctly placed piece is locked forever.</li>
+            <li>❤️ <b>Error Limit:</b> 
+                <br>• On Easy grid <b>3 х 3</b>, you are allowed <span class="highlight">3 errors</span>.
+                <br>• On Hard grid <b>4 х 4</b>, you are allowed <span class="highlight">4 errors</span>.
+            </li>
+            <li>🏆 <b>Leaderboard:</b> The less time you spend, the higher your place in the Hall of Fame!</li>
+        </ul>
+        
+        <button class="btn" style="background:#22c55e;" onclick="showMenuScreen()">I understand, let's select a category!</button>
+    </div>
+
+    <div id="screen-menu" class="container hidden">
+        <h3>Hello, <span id="greet-name" class="highlight"></span>! Choose a picture to restore:</h3>
+        
+        <button class="group-btn" onclick="toggleGroup('group-sea')">🚗 Car ▼</button>
+        <div id="group-sea" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('car1.jpg');" onclick="selectPicture('car1.jpg', 'car1')"></div>
+            <div class="pic-preview-btn" style="background-image: url('car2.jpg');" onclick="selectPicture('car2.jpg', 'car2')"></div>
+            <div class="pic-preview-btn" style="background-image: url('car3.jpg');" onclick="selectPicture('car3.jpg', 'car3')"></div>
+            <div class="pic-preview-btn" style="background-image: url('car4.jpg');" onclick="selectPicture('car4.jpg', 'car4')"></div>
+            <div class="pic-preview-btn" style="background-image: url('car5.jpg');" onclick="selectPicture('car5.jpg', 'car5')"></div>
+        </div>
+
+        <button class="group-btn" onclick="toggleGroup('group-battle')">✈️ Plane ▼</button>
+        <div id="group-battle" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('plane1.jpg');" onclick="selectPicture('plane1.jpg', 'plane1')"></div>
+            <div class="pic-preview-btn" style="background-image: url('plane2.jpg');" onclick="selectPicture('plane2.jpg', 'plane2')"></div>
+            <div class="pic-preview-btn" style="background-image: url('plane3.jpg');" onclick="selectPicture('plane3.jpg', 'plane3')"></div>
+            <div class="pic-preview-btn" style="background-image: url('plane4.jpg');" onclick="selectPicture('plane4.jpg', 'plane4')"></div>
+            <div class="pic-preview-btn" style="background-image: url('plane5.jpg');" onclick="selectPicture('plane5.jpg', 'plane5')"></div>
+        </div>
+
+        <button class="group-btn" onclick="toggleGroup('group-myth')">🚢 Ship ▼</button>
+        <div id="group-myth" class="sub-menu hidden">
+            <div class="pic-preview-btn" style="background-image: url('ship1.jpg');" onclick="selectPicture('ship1.jpg', 'ship1')"></div>
+            <div class="pic-preview-btn" style="background-image: url('ship2.jpg');" onclick="selectPicture('ship2.jpg', 'ship2')"></div>
+            <div class="pic-preview-btn" style="background-image: url('ship3.jpg');" onclick="selectPicture('ship3.jpg', 'ship3')"></div>
+            <div class="pic-preview-btn" style="background-image: url('ship4.jpg');" onclick="selectPicture('ship4.jpg', 'ship4')"></div>
+            <div class="pic-preview-btn" style="background-image: url('ship5.jpg');" onclick="selectPicture('ship5.jpg', 'secret')">
+                <div class="lock-overlay">🔒</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <h3>🏆 Best Restorers Leaderboard:</h3>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Grid</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+            <button class="btn" style="background: #3f3f46; font-size: 12px; padding: 6px 12px; margin-top: 10px;" onclick="clearLeaderboard()">Reset Records</button>
+        </div>
+    </div>
+
+    <div id="screen-mode" class="container hidden">
+        <h3>Select Difficulty for the chosen masterpiece:</h3>
+        <button class="btn" onclick="setGridSize(3)">Grid 3 х 3 (3 errors allowed)</button>
+        <button class="btn" style="background:#8b5cf6;" onclick="setGridSize(4)">Grid 4 х 4 (4 errors allowed)</button>
+        <br><br>
+        <button class="btn" style="background:#ef4444;" onclick="backToMenu()">Back</button>
+    </div>
+
+    <div id="screen-game" class="container hidden">
+        <div class="stats-bar">
+            <div class="stat-item">Time: <span id="seconds" class="highlight">0</span> sec.</div>
+            <div class="stat-item">Errors: <span id="errors-count" class="danger">0</span> / <span id="max-errors">0</span></div>
+        </div>
+        
+        <h3 id="instruction-title" style="margin: 5px 0; color:#f59e0b;">Original Hint</h3>
+        
+        <div class="board-grid" id="main-board"></div>
+        
+        <p id="pool-instruction" class="hidden" style="margin:5px 0; font-size:14px; color:#a1a1aa;">Click on a piece below, then click on its correct place above:</p>
+        
+        <div class="pieces-pool" id="pieces-pool"></div>
+        
+        <button class="btn" style="background:#ef4444;" onclick="backToMenu()">Give up and Exit</button>
+    </div>
+
+    <div id="screen-result" class="container hidden">
+        <h2 id="result-title">🎉 Masterpiece Restored!</h2>
+        <p id="time-result-text"></p>
+        <div id="story-content" class="story-text"></div>
+        <br>
+        <button class="btn" onclick="backToMenu()">Back to Selection</button>
+    </div>
+
+    <script>
+        let playerName = "";
+        let currentImg = "";
+        let currentType = "";
+        let gridSize = 3;
+        let maxErrors = 3;
+        let currentErrors = 0;
+        
+        let startTime = null;
+        let timerInterval = null;
+        let isGameRunning = false;
+        
+        let boardState = []; 
+        let poolPieces = []; 
+        let selectedPoolIdx = null; 
+
+        const stories = {
+            'car1': 'A masterpiece of modern engineering. This high-performance vehicle represents speed, style, and aerodynamic perfection on the road.',
+            'car2': 'A masterpiece of modern engineering. This high-performance vehicle represents speed, style, and aerodynamic perfection on the road.',
+            'car3': 'A masterpiece of modern engineering. This high-performance vehicle represents speed, style, and aerodynamic perfection on the road.',
+            'car4': 'A masterpiece of modern engineering. This high-performance vehicle represents speed, style, and aerodynamic perfection on the road.',
+            'car5': 'A masterpiece of modern engineering. This high-performance vehicle represents speed, style, and aerodynamic perfection on the road.',
+            'plane1': 'An incredible feat of aviation. This aircraft conquers the skies, bringing distant corners of the world closer together through advanced flight technology.',
+            'plane2': 'An incredible feat of aviation. This aircraft conquers the skies, bringing distant corners of the world closer together through advanced flight technology.',
+            'plane3': 'An incredible feat of aviation. This aircraft conquers the skies, bringing distant corners of the world closer together through advanced flight technology.',
+            'plane4': 'An incredible feat of aviation. This aircraft conquers the skies, bringing distant corners of the world closer together through advanced flight technology.',
+            'plane5': 'An incredible feat of aviation. This aircraft conquers the skies, bringing distant corners of the world closer together through advanced flight technology.',
+            'ship1': 'A powerful vessel designed to navigate the massive oceans. It carries heavy cargo and explores new horizons across the deep blue waters.',
+            'ship2': 'A powerful vessel designed to navigate the massive oceans. It carries heavy cargo and explores new horizons across the deep blue waters.',
+            'ship3': 'A powerful vessel designed to navigate the massive oceans. It carries heavy cargo and explores new horizons across the deep blue waters.',
+            'ship4': 'A powerful vessel designed to navigate the massive oceans. It carries heavy cargo and explores new horizons across the deep blue waters.',
+            'secret': '<b style="color:#f59e0b; font-size: 18px;">✨ SECRET UNLOCKED!</b><br><br>You have successfully restored the final canvas! <br><br>Great minds of the past didn\'t just look at maps — they were trying to decode the future of <b>Quantum Civilization</b>. What old masters felt on canvases comes alive today in the science fiction story <b>"HOMO QUANTUS"</b>. <br><br>You have completed this journey. Thank you for playing!'
+        };
+
+        function startApp() {
+            const input = document.getElementById('player-name');
+            playerName = input.value.trim();
+            if (!playerName) { return alert("Please enter your name!"); }
+            
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('screen-rules').classList.remove('hidden');
+        }
+
+        function showMenuScreen() {
+            document.getElementById('greet-name').innerText = playerName;
+            document.getElementById('screen-rules').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            renderLeaderboard(); 
+        }
+
+        function toggleGroup(groupId) {
+            const menus = ['group-sea', 'group-battle', 'group-myth'];
+            menus.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === groupId) {
+                    el.classList.toggle('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectPicture(imgName, type) {
+            currentImg = imgName;
+            currentType = type;
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-mode').classList.remove('hidden');
+        }
+
+        function setGridSize(size) {
+            gridSize = size;
+            maxErrors = (gridSize === 3) ? 3 : 4;
+            currentErrors = 0;
+            selectedPoolIdx = null;
+            isGameRunning = false;
+            
+            document.getElementById('errors-count').innerText = "0";
+            document.getElementById('max-errors').innerText = maxErrors;
+            document.getElementById('seconds').innerText = "0";
+            
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            
+            buildGame();
+        }
+
+        function buildGame() {
+            const board = document.getElementById('main-board');
+            const pool = document.getElementById('pieces-pool');
+            
+            board.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+            board.innerHTML = "";
+            pool.innerHTML = "";
+            document.getElementById('instruction-title').innerText = "Original Hint (Showing 5 sec)...";
+            document.getElementById('pool-instruction').classList.add('hidden');
+            
+            let totalPieces = gridSize * gridSize;
+            
+            for (let i = 0; i < totalPieces; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.style.backgroundImage = `url('${currentImg}')`;
+                let x = (i % gridSize) * (320 / gridSize);
+                let y = Math.floor(i / gridSize) * (320 / gridSize);
+                cell.style.backgroundPosition = `-${x}px -${y}px`;
+                cell.style.backgroundSize = "320px 320px";
+                board.appendChild(cell);
+            }
+            
+            setTimeout(() => {
+                document.getElementById('instruction-title').innerText = "Masterpiece Assembly Grid";
+                document.getElementById('pool-instruction').classList.remove('hidden');
+                
+                boardState = new Array(totalPieces).fill(null); 
+                poolPieces = [];
+                for(let i=0; i<totalPieces; i++) poolPieces.push(i);
+                
+                poolPieces.sort(() => Math.random() - 0.5);
+                
+                isGameRunning = true;
+                startTime = Date.now();
+                if(timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    if(isGameRunning) {
+                        let elapsed = Math.floor((Date.now() - startTime) / 1000);
+                        document.getElementById('seconds').innerText = elapsed;
+                    }
+                }, 1000);
+                
+                renderBoard();
+                renderPool();
+            }, 5000);
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('main-board');
+            board.innerHTML = "";
+            
+            boardState.forEach((pieceIdx, currentIdx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                
+                if (pieceIdx !== null) {
+                    cell.style.backgroundImage = `url('${currentImg}')`;
+                    let x = (pieceIdx % gridSize) * (320 / gridSize);
+                    let y = Math.floor(pieceIdx / gridSize) * (320 / gridSize);
+                    cell.style.backgroundPosition = `-${x}px -${y}px`;
+                    cell.style.backgroundSize = "320px 320px";
+                    cell.style.border = "1px solid rgba(255,255,255,0.1)";
+                } else {
+                    cell.style.backgroundColor = "#151824";
+                    cell.onclick = () => handleBoardClick(currentIdx);
+                }
+                board.appendChild(cell);
+            });
+        }
+
+        function renderPool() {
+            const pool = document.getElementById('pieces-pool');
+            pool.innerHTML = "";
+            
+            poolPieces.forEach((pieceIdx, currentIdx) => {
+                const cell = document.createElement('div');
+                cell.className = 'pool-cell';
+                cell.style.backgroundImage = `url('${currentImg}')`;
+                
+                let sizePx = (gridSize === 3) ? "70px" : "55px";
+                cell.style.width = sizePx;
+                cell.style.height = sizePx;
+                
+                let bgMult = (gridSize === 3) ? 280 : 260;
+                cell.style.backgroundSize = `${bgMult}px ${bgMult}px`; 
+                
+                let poolX = (pieceIdx % gridSize) * (bgMult / gridSize);
+                let poolY = Math.floor(pieceIdx / gridSize) * (bgMult / gridSize);
+                cell.style.backgroundPosition = `-${poolX}px -${poolY}px`;
+
+                if (currentIdx === selectedPoolIdx) {
+                    cell.classList.add('selected');
+                }
+                
+                cell.onclick = () => {
+                    if (!isGameRunning) return;
+                    selectedPoolIdx = currentIdx;
+                    renderPool();
+                };
+                
+                pool.appendChild(cell);
+            });
+        }
+
+        function handleBoardClick(boardIdx) {
+            if (!isGameRunning || selectedPoolIdx === null) return;
+            
+            let targetPieceIdx = poolPieces[selectedPoolIdx];
+            
+            if (targetPieceIdx === boardIdx) {
+                boardState[boardIdx] = targetPieceIdx;
+                poolPieces.splice(selectedPoolIdx, 1);
+                selectedPoolIdx = null;
+                
+                renderBoard();
+                renderPool();
+                
+                if (poolPieces.length === 0) {
+                    endGame(true);
+                }
+            } else {
+                currentErrors++;
+                document.getElementById('errors-count').innerText = currentErrors;
+                
+                if (currentErrors > maxErrors) {
+                    endGame(false); 
+                } else {
+                    alert("Wrong place! The piece returns back.");
+                    selectedPoolIdx = null;
+                    renderPool();
+                }
+            }
+        }
+
+        function endGame(isWin) {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            
+            const title = document.getElementById('result-title');
+            const desc = document.getElementById('time-result-text');
+            const story = document.getElementById('story-content');
+            
+            if (isWin) {
+                title.innerText = "🎉 Masterpiece Successfully Restored!";
+                title.style.color = "#22c55e";
+                let totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+                desc.innerHTML = `Great job, <b>${playerName}</b>! You solved the puzzle on a ${gridSize}x${gridSize} grid in <span class="highlight">${totalSeconds} seconds</span>, making only ${currentErrors} errors.`;
+                story.innerHTML = stories[currentType];
+                
+                saveRecord(playerName, gridSize, totalSeconds);
+            } else {
+                title.innerText = "❌ Attempt Failed";
+                title.style.color = "#ef4444";
+                desc.innerHTML = `Unfortunately, <b>${playerName}</b>, you made too many errors (${currentErrors}) on the ${gridSize}x${gridSize} grid. Try again!`;
+                story.innerHTML = "Train your attention. Great masterpieces require perfect accuracy and patience.";
+            }
+        }
+
+        function saveRecord(name, size, time) {
+            let records = JSON.parse(localStorage.getItem('puzzle_records')) || [];
+            records.push({ name: name, size: `${size}x${size}`, time: time });
+            records.sort((a, b) => a.time - b.time);
+            if (records.length > 10) { records = records.slice(0, 10); }
+            localStorage.setItem('puzzle_records', JSON.stringify(records));
+        }
+
+        function renderLeaderboard() {
+            const body = document.getElementById('leaderboard-body');
+            body.innerHTML = "";
+            let records = JSON.parse(localStorage.getItem('puzzle_records')) || [];
+            
+            if (records.length === 0) {
+                body.innerHTML = `<tr><td colspan="4" style="color: #71717a;">No records yet. Be the first!</td></tr>`;
+                return;
+            }
+            
+            records.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><b>${row.name}</b></td>
+                    <td>${row.size}</td>
+                    <td><span class="highlight">${row.time}</span> sec.</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function clearLeaderboard() {
+            if (confirm("Are you sure you want to clear the leaderboard?")) {
+                localStorage.removeItem('puzzle_records');
+                renderLeaderboard();
+            }
+        }
+
+        function backToMenu() {
+            isGameRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-menu').classList.remove('hidden');
+            renderLeaderboard();
+        }
+    </script>
+</body>
+</html>
